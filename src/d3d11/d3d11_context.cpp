@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <algorithm>
 
 #include "d3d11_context.h"
@@ -809,7 +811,7 @@ namespace dxvk {
 
         // Extract relevant color components from the clear color
         // and shift the input array accordingly.
-        uint32_t n = bit::popcnt(views[i]->formatInfo()->componentMask);
+        uint32_t n = std::popcount(views[i]->formatInfo()->componentMask);
 
         for (uint32_t c = 0u; c < 4u; c++)
           planeColor[c] = c < n && component + c < 4u ? Color[c] : 0.0f;

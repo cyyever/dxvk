@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "../dxvk/dxvk_device.h"
 #include "../dxvk/dxvk_cs.h"
 #include "../dxvk/dxvk_staging.h"
@@ -1526,7 +1528,7 @@ namespace dxvk {
 
     inline static uint16_t EncodePointSize(DWORD Value) {
       // Basically 13.3 fixed point, highest value is 8191.875
-      return uint16_t(std::clamp(bit::cast<float>(Value) * 8.0f, 0.0f, 65535.0f));
+      return uint16_t(std::clamp(std::bit_cast<float>(Value) * 8.0f, 0.0f, 65535.0f));
     }
 
     D3D9ConstantBuffer& GetConstantBuffer(CbvIndex Index) {

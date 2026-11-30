@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "dxvk_barrier.h"
 #include "dxvk_device.h"
 
@@ -118,7 +120,7 @@ namespace dxvk {
 
     while (m_rootMaskSubtree) {
       // Free subtrees if any, but keep the root node intact
-      uint32_t rootIndex = bit::tzcnt(m_rootMaskSubtree) + 1u;
+      uint32_t rootIndex = std::countr_zero(m_rootMaskSubtree) + 1u;
 
       auto& root = m_nodes[rootIndex];
 

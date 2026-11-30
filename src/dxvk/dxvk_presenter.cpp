@@ -1333,8 +1333,8 @@ namespace dxvk {
       return caps.currentExtent;
 
     VkExtent2D actual;
-    actual.width  = clamp(desired.width,  caps.minImageExtent.width,  caps.maxImageExtent.width);
-    actual.height = clamp(desired.height, caps.minImageExtent.height, caps.maxImageExtent.height);
+    actual.width  = std::clamp(desired.width,  caps.minImageExtent.width,  caps.maxImageExtent.width);
+    actual.height = std::clamp(desired.height, caps.minImageExtent.height, caps.maxImageExtent.height);
     return actual;
   }
 

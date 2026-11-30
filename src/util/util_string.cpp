@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "util_string.h"
 
 namespace dxvk::str {
@@ -23,7 +25,7 @@ namespace dxvk::str {
     } else {
       // The number of leading 1 bits in the first byte
       // determines the length of this character
-      size_t length = bit::lzcnt((~first) << 24);
+      size_t length = std::countl_zero(uint32_t(~first) << 24);
 
       if (unlikely(begin + length > end)) {
         ch = uint32_t('?');
@@ -203,7 +205,7 @@ namespace dxvk::str {
 
 
   std::string fromws(const WCHAR* ws) {
-    size_t srcLen = length(ws);
+    size_t srcLen = std::char_traits<WCHAR>::length(ws);
     size_t dstLen = transcodeString<char>(
       nullptr, 0, ws, srcLen);
 
@@ -218,7 +220,7 @@ namespace dxvk::str {
 
 
   std::wstring tows(const char* mbs) {
-    size_t srcLen = length(mbs);
+    size_t srcLen = std::char_traits<char>::length(mbs);
     size_t dstLen = transcodeString<wchar_t>(
       nullptr, 0, mbs, srcLen);
 

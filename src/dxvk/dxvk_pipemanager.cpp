@@ -89,6 +89,8 @@ namespace dxvk {
 
       if (m_device->config().numCompilerThreads > 0)
         coreCount = m_device->config().numCompilerThreads;
+      else if (!m_device->features().extGraphicsPipelineLibrary.graphicsPipelineLibrary)
+        coreCount = std::max(2u, coreCount / 2u);
 
       // Reduce worker count on 32-bit to save adderss space
       uint32_t workerCount = coreCount;

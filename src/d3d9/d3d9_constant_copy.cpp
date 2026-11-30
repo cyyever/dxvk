@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <cmath>
 
 #include "d3d9_constant_set.h"
@@ -29,8 +31,8 @@ namespace dxvk {
       uint32_t mask = useMask[i];
 
       while (mask) {
-        uint32_t bitIndex = bit::tzcnt(mask);
-        uint32_t bitCount = bit::tzcnt(mask + (1u << bitIndex)) - bitIndex;
+        uint32_t bitIndex = std::countr_zero(mask);
+        uint32_t bitCount = std::countr_zero(mask + (1u << bitIndex)) - bitIndex;
 
         D3D9ConstantRange range = {};
         range.dstIndex = dstIndex;
@@ -69,7 +71,7 @@ namespace dxvk {
     // Find index of highest statically indexed constant
     for (uint32_t i = useLength; i; i--) {
       if (useMask[i - 1u]) {
-        m_minCount = std::min(32u * i + bit::tzcnt(useMask[i - 1u]) - 31u, maxCount);
+        m_minCount = std::min(32u * i + std::countr_zero(useMask[i - 1u]) - 31u, maxCount);
         break;
       }
     }
@@ -80,8 +82,8 @@ namespace dxvk {
       uint32_t mask = defMask[i];
 
       while (mask) {
-        uint32_t bitIndex = bit::tzcnt(mask);
-        uint32_t bitCount = bit::tzcnt(mask + (1u << bitIndex)) - bitIndex;
+        uint32_t bitIndex = std::countr_zero(mask);
+        uint32_t bitCount = std::countr_zero(mask + (1u << bitIndex)) - bitIndex;
 
         uint32_t defRangeStart = bitIndex + 32u * i;
 

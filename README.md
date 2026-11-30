@@ -114,7 +114,7 @@ git clone --recursive https://github.com/doitsujin/dxvk.git
 ### Requirements:
 - [wine 10.0](https://www.winehq.org/) or newer
 - [Meson](https://mesonbuild.com/) build system (at least version 0.58)
-- [Mingw-w64](https://www.mingw-w64.org) compiler and headers (at least version 10.0)
+- A C++26-capable compiler and standard library (this fork uses LLVM-MinGW with Clang 23), plus [Mingw-w64](https://www.mingw-w64.org) headers (at least version 10.0)
 - [glslang](https://github.com/KhronosGroup/glslang) compiler
 
 ### Building DLLs

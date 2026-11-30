@@ -1,6 +1,8 @@
 #pragma once
 
+#include <memory>
 #include <mutex>
+#include <utility>
 
 namespace dxvk {
 
@@ -16,23 +18,16 @@ namespace dxvk {
   public:
 
     template<typename... Args>
-    T& get(Args... args) {
-      if (m_object)
-        return *m_object;
-
-      std::lock_guard lock(m_mutex);
-
-      if (!m_object) {
-        m_object = std::make_unique<T>(
-          std::forward<Args>(args)...);
-      }
-
+    T& get(Args&&... args) {
+      std::call_once(m_once, [&] {
+        m_object = std::make_unique<T>(std::forward<Args>(args)...);
+      });
       return *m_object;
     }
 
   private:
 
-    dxvk::mutex        m_mutex;
+    std::once_flag    m_once;
     std::unique_ptr<T> m_object;
 
   };

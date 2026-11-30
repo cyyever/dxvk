@@ -36,6 +36,7 @@
 #include "util_likely.h"
 #include "util_math.h"
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -45,168 +46,9 @@
 
 namespace dxvk::bit {
 
-  template<typename T, typename J>
-  T cast(const J& src) {
-    static_assert(sizeof(T) == sizeof(J));
-    static_assert(std::is_trivially_copyable_v<J> && std::is_trivially_default_constructible_v<T> && std::is_trivially_copyable_v<T>);
-
-    T dst;
-    std::memcpy(&dst, &src, sizeof(T));
-    return dst;
-  }
-  
   template<typename T>
   T extract(T value, uint32_t fst, uint32_t lst) {
     return (value >> fst) & ~(~T(0) << (lst - fst + 1));
-  }
-
-  template<typename T>
-  T popcnt(T n) {
-    n -= ((n >> 1u) & T(0x5555555555555555ull));
-    n = (n & T(0x3333333333333333ull)) + ((n >> 2u) & T(0x3333333333333333ull));
-    n = (n + (n >> 4u)) & T(0x0f0f0f0f0f0f0f0full);
-    n *= T(0x0101010101010101ull);
-    return n >> (8u * (sizeof(T) - 1u));
-  }
-
-  inline uint32_t tzcnt(uint32_t n) {
-    #if defined(_MSC_VER) && !defined(__clang__)
-    if(n == 0)
-      return 32;
-    return _tzcnt_u32(n);
-    #elif defined(__BMI__)
-    return __tzcnt_u32(n);
-    #elif defined(DXVK_ARCH_X86) && (defined(__GNUC__) || defined(__clang__))
-    // tzcnt is encoded as rep bsf, so we can use it on all
-    // processors, but the behaviour of zero inputs differs:
-    // - bsf:   zf = 1, cf = ?, result = ?
-    // - tzcnt: zf = 0, cf = 1, result = 32
-    // We'll have to handle this case manually.
-    uint32_t res;
-    uint32_t tmp;
-    asm (
-      "tzcnt %2, %0;"
-      "mov  $32, %1;"
-      "test  %2, %2;"
-      "cmovz %1, %0;"
-      : "=&r" (res), "=&r" (tmp)
-      : "r" (n)
-      : "cc");
-    return res;
-    #elif defined(__GNUC__) || defined(__clang__)
-    return n != 0 ? __builtin_ctz(n) : 32;
-    #else
-    uint32_t r = 31;
-    n &= -n;
-    r -= (n & 0x0000FFFF) ? 16 : 0;
-    r -= (n & 0x00FF00FF) ?  8 : 0;
-    r -= (n & 0x0F0F0F0F) ?  4 : 0;
-    r -= (n & 0x33333333) ?  2 : 0;
-    r -= (n & 0x55555555) ?  1 : 0;
-    return n != 0 ? r : 32;
-    #endif
-  }
-
-  inline uint32_t tzcnt(uint64_t n) {
-    #if defined(DXVK_ARCH_X86_64) && defined(_MSC_VER) && !defined(__clang__)
-    if(n == 0)
-      return 64;
-    return (uint32_t)_tzcnt_u64(n);
-    #elif defined(DXVK_ARCH_X86_64) && defined(__BMI__)
-    return __tzcnt_u64(n);
-    #elif defined(DXVK_ARCH_X86_64) && (defined(__GNUC__) || defined(__clang__))
-    uint64_t res;
-    uint64_t tmp;
-    asm (
-      "tzcnt %2, %0;"
-      "mov  $64, %1;"
-      "test  %2, %2;"
-      "cmovz %1, %0;"
-      : "=&r" (res), "=&r" (tmp)
-      : "r" (n)
-      : "cc");
-    return res;
-    #elif defined(__GNUC__) || defined(__clang__)
-    return n != 0 ? __builtin_ctzll(n) : 64;
-    #else
-    uint32_t lo = uint32_t(n);
-    if (lo) {
-      return tzcnt(lo);
-    } else {
-      uint32_t hi = uint32_t(n >> 32);
-      return tzcnt(hi) + 32;
-    }
-    #endif
-  }
-
-  inline uint32_t bsf(uint32_t n) {
-    #if (defined(__GNUC__) || defined(__clang__)) && !defined(__BMI__) && defined(DXVK_ARCH_X86)
-    uint32_t res;
-    asm ("tzcnt %1,%0"
-    : "=r" (res)
-    : "r" (n)
-    : "cc");
-    return res;
-    #else
-    return tzcnt(n);
-    #endif
-  }
-
-  inline uint32_t bsf(uint64_t n) {
-    #if (defined(__GNUC__) || defined(__clang__)) && !defined(__BMI__) && defined(DXVK_ARCH_X86_64)
-    uint64_t res;
-    asm ("tzcnt %1,%0"
-    : "=r" (res)
-    : "r" (n)
-    : "cc");
-    return res;
-    #else
-    return tzcnt(n);
-    #endif
-  }
-
-  inline uint32_t lzcnt(uint32_t n) {
-    #if defined(_MSC_VER) && !defined(__clang__) && !defined(__LZCNT__)
-    unsigned long bsr;
-    if(n == 0)
-      return 32;
-    _BitScanReverse(&bsr, n);
-    return 31-bsr;
-    #elif (defined(_MSC_VER) && !defined(__clang__)) || defined(__LZCNT__)
-    return _lzcnt_u32(n);
-    #elif defined(__GNUC__) || defined(__clang__)
-    return n != 0 ? __builtin_clz(n) : 32;
-    #else
-    uint32_t r = 0;
-
-    if (n == 0)	return 32;
-
-    if (n <= 0x0000FFFF) { r += 16; n <<= 16; }
-    if (n <= 0x00FFFFFF) { r += 8;  n <<= 8; }
-    if (n <= 0x0FFFFFFF) { r += 4;  n <<= 4; }
-    if (n <= 0x3FFFFFFF) { r += 2;  n <<= 2; }
-    if (n <= 0x7FFFFFFF) { r += 1;  n <<= 1; }
-
-    return r;
-    #endif
-  }
-
-  inline uint32_t lzcnt(uint64_t n) {
-    #if defined(_MSC_VER) && !defined(__clang__) && !defined(__LZCNT__) && defined(DXVK_ARCH_X86_64)
-    unsigned long bsr;
-    if(n == 0)
-      return 64;
-    _BitScanReverse64(&bsr, n);
-    return 63-bsr;
-    #elif defined(DXVK_ARCH_X86_64) && ((defined(_MSC_VER) && !defined(__clang__)) && defined(__LZCNT__))
-    return _lzcnt_u64(n);
-    #elif defined(DXVK_ARCH_X86_64) && (defined(__GNUC__) || defined(__clang__))
-    return n != 0 ? __builtin_clzll(n) : 64;
-    #else
-    uint32_t lo = uint32_t(n);
-    uint32_t hi = uint32_t(n >> 32u);
-    return hi ? lzcnt(hi) : lzcnt(lo) + 32u;
-    #endif
   }
 
   template<typename T>
@@ -558,7 +400,7 @@ namespace dxvk::bit {
       }
 
       T operator * () const {
-        return bsf(m_mask);
+        return std::countr_zero(m_mask);
       }
 
       bool operator == (iterator other) const { return m_mask == other.m_mask; }

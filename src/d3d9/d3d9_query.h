@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "d3d9_device_child.h"
 
 #include "../dxvk/dxvk_context.h"
@@ -65,7 +67,7 @@ namespace dxvk {
 
     void NotifyStall() {
       m_stallMask |= 1;
-      m_stallFlag |= bit::popcnt(m_stallMask) >= 16;
+      m_stallFlag |= std::popcount(m_stallMask) >= 16;
     }
 
   private:

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "../util/util_math.h"
 
 #include "d3d9_options.h"
@@ -46,7 +48,11 @@ namespace dxvk {
                                           config.getOption<int32_t>     ("d3d9.maxFrameRate",                  0));
     this->presentInterval               = config.getOption<int32_t>     ("d3d9.presentInterval",               -1);
     this->shaderModel                   = config.getOption<int32_t>     ("d3d9.shaderModel",                   3u);
-    this->dpiAware                      = config.getOption<bool>        ("d3d9.dpiAware",                      true);
+    // Default to false so legacy DPI-unaware D3D9 games keep their logical window
+    // size on macOS Retina displays (RetinaMode=y, LogPixels=192) instead of being
+    // shrunk to 1/4 area by SetProcessDPIAware(). Still overridable via dxvk.conf
+    // or DXVK_CONFIG="d3d9.dpiAware=True".
+    this->dpiAware                      = config.getOption<bool>        ("d3d9.dpiAware",                      false);
     this->lenientClear                  = config.getOption<bool>        ("d3d9.lenientClear",                  false);
     this->deferSurfaceCreation          = config.getOption<bool>        ("d3d9.deferSurfaceCreation",          false);
     this->samplerAnisotropy             = config.getOption<int32_t>     ("d3d9.samplerAnisotropy",             -1);
@@ -83,7 +89,7 @@ namespace dxvk {
     this->drefScaling = config.getOption<int32_t>("d3d8.scaleDref", 0);
 
     // Clamp the shader model value between 0 and 3
-    this->shaderModel = dxvk::clamp(this->shaderModel, 0u, 3u);
+    this->shaderModel = std::clamp(this->shaderModel, 0u, 3u);
     // Clamp LOD bias so that people don't abuse this in unintended ways
     this->samplerLodBias = dxvk::fclamp(this->samplerLodBias, -2.0f, 1.0f);
 
