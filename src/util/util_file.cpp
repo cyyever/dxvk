@@ -38,15 +38,7 @@ namespace dxvk::util {
       if (flags.test(FileFlag::Exclusive))
         share = 0u;
 
-      std::array<WCHAR, MAX_PATH + 1u> pathCvt;
-
-      size_t len = str::transcodeString(
-        pathCvt.data(), pathCvt.size(),
-        path.data(), path.size());
-
-      pathCvt[len] = '\0';
-
-      m_file = CreateFileW(pathCvt.data(),
+      m_file = CreateFileW(str::tows(path.c_str()).c_str(),
         access, share, nullptr, mode, FILE_ATTRIBUTE_NORMAL, nullptr);
     }
 

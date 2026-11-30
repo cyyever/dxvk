@@ -157,22 +157,9 @@ namespace dxvk::env {
 
 
   bool createDirectory(const std::string& path) {
-#ifdef _WIN32
-    std::array<WCHAR, MAX_PATH + 1> widePath;
-
-    size_t length = str::transcodeString(
-      widePath.data(), widePath.size() - 1,
-      path.data(), path.size());
-
-    widePath[length] = L'\0';
-
-    if (!CreateDirectoryW(widePath.data(), nullptr))
-      return GetLastError() == ERROR_ALREADY_EXISTS;
-
-    return true;
-#else
-    return std::filesystem::is_directory(path) || std::filesystem::create_directories(path);
-#endif
+    std::error_code error;
+    std::filesystem::create_directories(str::topath(path.c_str()), error);
+    return !error;
   }
   
 }
