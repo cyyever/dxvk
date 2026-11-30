@@ -48,13 +48,11 @@ namespace dxvk::util {
 
       m_file = CreateFileW(pathCvt.data(),
         access, share, nullptr, mode, FILE_ATTRIBUTE_NORMAL, nullptr);
-
-      if (!m_file)
-        m_file = INVALID_HANDLE_VALUE;
     }
 
     ~Win32File() {
-      CloseHandle(m_file);
+      if (status())
+        CloseHandle(m_file);
     }
 
     bool read(size_t offset, size_t size, void* data) {
@@ -104,7 +102,7 @@ namespace dxvk::util {
     HANDLE    m_file  = INVALID_HANDLE_VALUE;
 
     bool seek(size_t offset, DWORD method) {
-      if (!m_file)
+      if (m_file == INVALID_HANDLE_VALUE)
         return false;
 
       LARGE_INTEGER address = { };

@@ -3371,6 +3371,7 @@ namespace dxvk {
     uint32_t dstSliceLength = VertexCount * decl->GetSize(0);
 
     EmitCs([this,
+      cViewport       = m_state.viewport,
       cVertexElements = std::move(elements),
       cVertexCount    = VertexCount,
       cStartIndex     = SrcStartIndex,
@@ -3408,10 +3409,10 @@ namespace dxvk {
       draw.firstVertex   = cStartIndex;
 
       D3D9SwvpShaderArgs args = { };
-      args.viewportX = float(m_state.viewport.X);
-      args.viewportY = float(m_state.viewport.Y + m_state.viewport.Height);
-      args.viewportW = float(m_state.viewport.Width);
-      args.viewportH = -float(m_state.viewport.Height);
+      args.viewportX = float(cViewport.X);
+      args.viewportY = float(cViewport.Y + cViewport.Height);
+      args.viewportW = float(cViewport.Width);
+      args.viewportH = -float(cViewport.Height);
 
       ctx->bindShader<VK_SHADER_STAGE_GEOMETRY_BIT>(std::move(shader));
       ctx->bindResourceBufferView(VK_SHADER_STAGE_GEOMETRY_BIT, D3D9ShaderResourceMapping::getSwvpBufferIndex(), std::move(bufferView));
