@@ -7847,9 +7847,13 @@ namespace dxvk {
 
         m_cmd->track(m_state.vi.vertexBuffers[binding].buffer(), DxvkAccess::Read);
       } else {
-        buffers[i] = VK_NULL_HANDLE;
-        offsets[i] = 0;
-        lengths[i] = 0;
+        /* KosmicKrisp's kk_nir_lower_vbo.c dereferences the null VBO base
+           before the bounds check when an unbound vertex stream is bound as
+           VK_NULL_HANDLE. Bind the zero-filled dummy buffer (stride 0) instead. */
+        auto dummy = m_common->dummyResources().bufferInfo();
+        buffers[i] = dummy.buffer;
+        offsets[i] = dummy.offset;
+        lengths[i] = dummy.size;
         strides[i] = 0;
       }
     }
