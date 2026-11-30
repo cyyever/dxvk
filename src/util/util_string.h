@@ -100,23 +100,6 @@ namespace dxvk::str {
   }
 
   /**
-   * \brief Computes length of a null-terminated string
-   *
-   * \param [in] begin Start of input string
-   * \returns Number of characters in input string,
-   *    excluding the terminating null character
-   */
-  template<typename S>
-  size_t length(const S* string) {
-    size_t result = 0;
-
-    while (string[result])
-      result += 1;
-
-    return result;
-  }
-
-  /**
    * \brief Converts string from one encoding to another
    *
    * The output string arguments may be \c nullptr. In that case, the

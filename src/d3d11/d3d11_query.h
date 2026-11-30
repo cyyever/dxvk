@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "../dxvk/dxvk_gpu_event.h"
 #include "../dxvk/dxvk_gpu_query.h"
 
@@ -78,7 +80,7 @@ namespace dxvk {
 
     void NotifyStall() {
       m_stallMask |= 1;
-      m_stallFlag |= bit::popcnt(m_stallMask) >= 16;
+      m_stallFlag |= std::popcount(m_stallMask) >= 16;
     }
     
     D3D10Query* GetD3D10Iface() {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include <type_traits>
 
 #include "dxvk_buffer.h"
@@ -144,7 +146,7 @@ namespace dxvk {
       if (!mask)
         return -1;
       
-      return BitCount * intId + bit::tzcnt(mask);
+      return BitCount * intId + std::countr_zero(mask);
     }
 
     bool operator == (const DxvkBindingSet& other) const {

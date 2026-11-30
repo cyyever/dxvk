@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <iomanip>
 
 #include "../util/util_time.h"
@@ -79,6 +81,22 @@ namespace dxvk {
 
     iaInfo.topology               = state.ia.primitiveTopology();
     iaInfo.primitiveRestartEnable = state.ia.primitiveRestart();
+
+    /* KosmicKrisp no longer fails pipeline creation when primitive restart is
+       disabled on strip/fan topologies, but keeping it enabled avoids
+       KosmicKrisp's 16-bit strip/fan compute-unroll pass that splits render
+       passes. The restart index is unused by D3D, so this is safe. */
+    switch (iaInfo.topology) {
+      case VK_PRIMITIVE_TOPOLOGY_LINE_STRIP:
+      case VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP:
+      case VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN:
+      case VK_PRIMITIVE_TOPOLOGY_LINE_STRIP_WITH_ADJACENCY:
+      case VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP_WITH_ADJACENCY:
+        iaInfo.primitiveRestartEnable = VK_TRUE;
+        break;
+      default:
+        break;
+    }
 
     uint32_t attrMask = shaders.vs->metadata().inputs.computeMask();
     uint32_t bindingMask = 0;
@@ -681,14 +699,14 @@ namespace dxvk {
     hash.add(rsInfo.rasterizerDiscardEnable);
     hash.add(rsInfo.polygonMode);
     hash.add(rsInfo.depthBiasEnable);
-    hash.add(bit::cast<uint32_t>(rsInfo.lineWidth));
+    hash.add(std::bit_cast<uint32_t>(rsInfo.lineWidth));
 
     hash.add(rsXfbStreamInfo.rasterizationStream);
 
     hash.add(rsDepthClipInfo.depthClipEnable);
 
     hash.add(rsConservativeInfo.conservativeRasterizationMode);
-    hash.add(bit::cast<uint32_t>(rsConservativeInfo.extraPrimitiveOverestimationSize));
+    hash.add(std::bit_cast<uint32_t>(rsConservativeInfo.extraPrimitiveOverestimationSize));
 
     hash.add(rsLineInfo.lineRasterizationMode);
     return hash;

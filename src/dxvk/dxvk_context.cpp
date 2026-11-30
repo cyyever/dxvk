@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -2539,8 +2541,8 @@ namespace dxvk {
       auto dstSubresource = resolve.imageView->imageSubresources();
 
       while (resolve.layerMask) {
-        uint32_t layerIndex = bit::tzcnt(resolve.layerMask);
-        uint32_t layerCount = bit::tzcnt(~(resolve.layerMask >> layerIndex));
+        uint32_t layerIndex = std::countr_zero(resolve.layerMask);
+        uint32_t layerCount = std::countr_zero(~(resolve.layerMask >> layerIndex));
 
         VkImageResolve region = { };
         region.dstSubresource.aspectMask = dstSubresource.aspectMask;
@@ -6374,7 +6376,6 @@ namespace dxvk {
     std::array<VkFormat, MaxNumRenderTargets> colorFormats = { };
     std::array<VkClearAttachment, MaxNumRenderTargets> lateClears = { };
 
-    bool hasMipmappedRt = false;
     bool hasInputAttachmentRt = false;
 
     for (uint32_t i = 0; i < MaxNumRenderTargets; i++) {
@@ -6410,8 +6411,6 @@ namespace dxvk {
         }
 
         colorInfoCount = i + 1;
-
-        hasMipmappedRt |= colorTarget.view->image()->info().mipLevels > 1u;
 
         if ((colorTarget.view->image()->info().usage & VK_IMAGE_USAGE_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT)
          && m_device->features().khrUnifiedImageLayouts.unifiedImageLayouts) {
@@ -7253,12 +7252,12 @@ namespace dxvk {
 
       do {
         // Similarly, bind consecutive descriptor set ranges at once.
-        uint32_t first = bit::bsf(dirtySetMask);
+        uint32_t first = std::countr_zero(dirtySetMask);
 
         // Add the lowest set bit to the mask and count the number of
         // additional zeroes we created to get the final set count
         uint32_t countMask = dirtySetMask + (dirtySetMask & -dirtySetMask);
-        uint32_t count = bit::bsf(countMask) - first;
+        uint32_t count = std::countr_zero(countMask) - first;
 
         // Global sampler set will always be bound to index 0
         VkBindDescriptorSetsInfo bindInfo = { VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO };
@@ -7481,12 +7480,12 @@ namespace dxvk {
 
     do {
       // Bind consecutive descriptor ranges at once
-      uint32_t first = bit::bsf(dirtySetMask);
+      uint32_t first = std::countr_zero(dirtySetMask);
 
       // Add the lowest set bit to the mask and count the number of
       // additional zeroes we created to get the final set count
       uint32_t countMask = dirtySetMask + (dirtySetMask & -dirtySetMask);
-      uint32_t count = bit::bsf(countMask) - first;
+      uint32_t count = std::countr_zero(countMask) - first;
 
       if constexpr (Model == DxvkBindingModel::DescriptorHeap) {
         // Descriptor set offsets are stored in-order at offset 0
@@ -7847,9 +7846,13 @@ namespace dxvk {
 
         m_cmd->track(m_state.vi.vertexBuffers[binding].buffer(), DxvkAccess::Read);
       } else {
-        buffers[i] = VK_NULL_HANDLE;
-        offsets[i] = 0;
-        lengths[i] = 0;
+        /* KosmicKrisp's kk_nir_lower_vbo.c dereferences the null VBO base
+           before the bounds check when an unbound vertex stream is bound as
+           VK_NULL_HANDLE. Bind the zero-filled dummy buffer (stride 0) instead. */
+        auto dummy = m_common->dummyResources().bufferInfo();
+        buffers[i] = dummy.buffer;
+        offsets[i] = dummy.offset;
+        lengths[i] = dummy.size;
         strides[i] = 0;
       }
     }

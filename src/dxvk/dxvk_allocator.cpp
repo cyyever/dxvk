@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <algorithm>
 #include <utility>
 
@@ -419,7 +421,7 @@ namespace dxvk {
       // Frequent allocations should ideally hit this path.
       PageInfo& page = m_pageInfos[pageIndex];
 
-      uint32_t itemIndex = bit::tzcnt(page.pool);
+      uint32_t itemIndex = std::countr_zero(page.pool);
       page.pool &= page.pool - 1u;
 
       if (unlikely(!page.pool))
@@ -431,14 +433,14 @@ namespace dxvk {
       PagePool& pool = m_pagePools[page.pool];
 
       // Check top-level masks to find which low-level mask to use
-      uint32_t maskIndex = bit::tzcnt(uint32_t(pool.freeMask));
+      uint32_t maskIndex = std::countr_zero(uint32_t(pool.freeMask));
       MaskType maskBit = MaskType(1) << maskIndex;
 
       pool.usedMask |= maskBit;
 
       // Allocate item from the selected low-level mask
       MaskType& mask = pool.subPools[maskIndex];
-      uint32_t itemIndex = bit::tzcnt(mask) + maskIndex * MaskBits;
+      uint32_t itemIndex = std::countr_zero(mask) + maskIndex * MaskBits;
 
       if (!(mask &= mask - 1u)) {
         pool.freeMask &= ~maskBit;
@@ -471,7 +473,7 @@ namespace dxvk {
 
       page.pool |= MaskType(1) << itemIndex;
 
-      if (unlikely(bit::tzcnt(page.pool + 1u) >= poolCapacity))
+      if (unlikely(std::countr_zero(page.pool + 1u) >= poolCapacity))
         return freePage(pageIndex, listIndex);
 
       return false;
@@ -604,7 +606,7 @@ namespace dxvk {
     // Use leading zero count to determine the size category and
     // basically round up to the next power of two. Pools are
     // ordered by allocation size in descending order.
-    return bit::lzcnt(uint32_t(size) - 1u) - (33u - DxvkPageAllocator::PageBits);
+    return std::countl_zero(uint32_t(size) - 1u) - (33u - DxvkPageAllocator::PageBits);
   }
 
 
