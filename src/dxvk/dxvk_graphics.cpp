@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <iomanip>
 
 #include "../util/util_time.h"
@@ -697,14 +699,14 @@ namespace dxvk {
     hash.add(rsInfo.rasterizerDiscardEnable);
     hash.add(rsInfo.polygonMode);
     hash.add(rsInfo.depthBiasEnable);
-    hash.add(bit::cast<uint32_t>(rsInfo.lineWidth));
+    hash.add(std::bit_cast<uint32_t>(rsInfo.lineWidth));
 
     hash.add(rsXfbStreamInfo.rasterizationStream);
 
     hash.add(rsDepthClipInfo.depthClipEnable);
 
     hash.add(rsConservativeInfo.conservativeRasterizationMode);
-    hash.add(bit::cast<uint32_t>(rsConservativeInfo.extraPrimitiveOverestimationSize));
+    hash.add(std::bit_cast<uint32_t>(rsConservativeInfo.extraPrimitiveOverestimationSize));
 
     hash.add(rsLineInfo.lineRasterizationMode);
     return hash;

@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "d3d9_device.h"
 
 #include "d3d9_annotation.h"
@@ -2108,7 +2110,7 @@ namespace dxvk {
     if (unlikely(pMatrix == nullptr))
       return D3DERR_INVALIDCALL;
 
-    *pMatrix = bit::cast<D3DMATRIX>(m_state.transforms[GetTransformIndex(State)]);
+    *pMatrix = std::bit_cast<D3DMATRIX>(m_state.transforms[GetTransformIndex(State)]);
 
     return D3D_OK;
   }
@@ -6553,9 +6555,9 @@ namespace dxvk {
         m_dirty.set(D3D9DeviceDirtyFlag::PushDataFfvs);
 
         float scale = 1.0f / float(m_state.viewport.Height * m_state.viewport.Height);
-        m_pushData.ffvs.pointScaleA = scale * bit::cast<float>(rs[D3DRS_POINTSCALE_A]);
-        m_pushData.ffvs.pointScaleB = scale * bit::cast<float>(rs[D3DRS_POINTSCALE_B]);
-        m_pushData.ffvs.pointScaleC = scale * bit::cast<float>(rs[D3DRS_POINTSCALE_C]);
+        m_pushData.ffvs.pointScaleA = scale * std::bit_cast<float>(rs[D3DRS_POINTSCALE_A]);
+        m_pushData.ffvs.pointScaleB = scale * std::bit_cast<float>(rs[D3DRS_POINTSCALE_B]);
+        m_pushData.ffvs.pointScaleC = scale * std::bit_cast<float>(rs[D3DRS_POINTSCALE_C]);
       }
 
       bool dirty = false;
@@ -6598,9 +6600,9 @@ namespace dxvk {
     if (fogEnabled) {
       // Update fog parameters.
       uint32_t fogColor = rs[D3DRS_FOGCOLOR];
-      float fogDensity = bit::cast<float>(rs[D3DRS_FOGDENSITY]);
-      float fogEnd   = bit::cast<float>(rs[D3DRS_FOGEND]);
-      float fogStart = bit::cast<float>(rs[D3DRS_FOGSTART]);
+      float fogDensity = std::bit_cast<float>(rs[D3DRS_FOGDENSITY]);
+      float fogEnd   = std::bit_cast<float>(rs[D3DRS_FOGEND]);
+      float fogStart = std::bit_cast<float>(rs[D3DRS_FOGSTART]);
 
       m_pushData.shared.fogColor[0] = uint8_t(fogColor >>  0u);
       m_pushData.shared.fogColor[1] = uint8_t(fogColor >>  8u);
@@ -7090,8 +7092,8 @@ namespace dxvk {
 
     auto& rs = m_state.renderStates;
 
-    float depthBias            = bit::cast<float>(rs[D3DRS_DEPTHBIAS]) * m_depthBiasScale;
-    float slopeScaledDepthBias = bit::cast<float>(rs[D3DRS_SLOPESCALEDEPTHBIAS]);
+    float depthBias            = std::bit_cast<float>(rs[D3DRS_DEPTHBIAS]) * m_depthBiasScale;
+    float slopeScaledDepthBias = std::bit_cast<float>(rs[D3DRS_SLOPESCALEDEPTHBIAS]);
 
     DxvkDepthBias biases;
     biases.depthBiasConstant = depthBias;
@@ -7460,13 +7462,13 @@ namespace dxvk {
 
         // Flip major-ness so we can get away with a nice easy
         // dot in the shader without complex access
-        data->Stages[i].BumpEnvMat[0][0] = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT00]);
-        data->Stages[i].BumpEnvMat[1][0] = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT01]);
-        data->Stages[i].BumpEnvMat[0][1] = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT10]);
-        data->Stages[i].BumpEnvMat[1][1] = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT11]);
+        data->Stages[i].BumpEnvMat[0][0] = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT00]);
+        data->Stages[i].BumpEnvMat[1][0] = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT01]);
+        data->Stages[i].BumpEnvMat[0][1] = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT10]);
+        data->Stages[i].BumpEnvMat[1][1] = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVMAT11]);
 
-        data->Stages[i].BumpEnvLScale    = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVLSCALE]);
-        data->Stages[i].BumpEnvLOffset   = bit::cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVLOFFSET]);
+        data->Stages[i].BumpEnvLScale    = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVLSCALE]);
+        data->Stages[i].BumpEnvLOffset   = std::bit_cast<float>(m_state.textureStages[i][DXVK_TSS_BUMPENVLOFFSET]);
       }
     }
 
@@ -7478,8 +7480,8 @@ namespace dxvk {
       db.maxDepthBounds = 1.0f;
 
       if (m_nvdbEnabled) {
-        db.minDepthBounds = std::clamp(bit::cast<float>(m_state.renderStates[D3DRS_ADAPTIVETESS_Z]), 0.0f, 1.0f);
-        db.maxDepthBounds = std::clamp(bit::cast<float>(m_state.renderStates[D3DRS_ADAPTIVETESS_W]), 0.0f, 1.0f);
+        db.minDepthBounds = std::clamp(std::bit_cast<float>(m_state.renderStates[D3DRS_ADAPTIVETESS_Z]), 0.0f, 1.0f);
+        db.maxDepthBounds = std::clamp(std::bit_cast<float>(m_state.renderStates[D3DRS_ADAPTIVETESS_W]), 0.0f, 1.0f);
 
         if (db.maxDepthBounds < db.minDepthBounds) {
           db.minDepthBounds = 0.0f;
@@ -8170,7 +8172,7 @@ namespace dxvk {
 
       data->Material = m_state.material;
       data->GlobalAmbient = m_state.renderStates[D3DRS_AMBIENT];
-      data->TweenFactor = bit::cast<float>(m_state.renderStates[D3DRS_TWEENFACTOR]);
+      data->TweenFactor = std::bit_cast<float>(m_state.renderStates[D3DRS_TWEENFACTOR]);
 
       bool vertexHasPositionT = m_state.vertexDecl != nullptr && m_state.vertexDecl->TestFlag(D3D9VertexDeclFlag::HasPositionT);
       data->VertexHasPositionT = vertexHasPositionT;
@@ -8657,8 +8659,8 @@ namespace dxvk {
 
     rs[D3DRS_FILLMODE]                   = D3DFILL_SOLID;
     rs[D3DRS_CULLMODE]                   = D3DCULL_CCW;
-    rs[D3DRS_DEPTHBIAS]                  = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_SLOPESCALEDEPTHBIAS]        = bit::cast<DWORD>(0.0f);
+    rs[D3DRS_DEPTHBIAS]                  = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_SLOPESCALEDEPTHBIAS]        = std::bit_cast<DWORD>(0.0f);
     BindRasterizerState();
     BindDepthBias();
 
@@ -8697,9 +8699,9 @@ namespace dxvk {
     rs[D3DRS_FOGENABLE]                  = FALSE;
     rs[D3DRS_FOGCOLOR]                   = 0;
     rs[D3DRS_FOGTABLEMODE]               = D3DFOG_NONE;
-    rs[D3DRS_FOGSTART]                   = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_FOGEND]                     = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_FOGDENSITY]                 = bit::cast<DWORD>(1.0f);
+    rs[D3DRS_FOGSTART]                   = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_FOGEND]                     = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_FOGDENSITY]                 = std::bit_cast<DWORD>(1.0f);
     rs[D3DRS_FOGVERTEXMODE]              = D3DFOG_NONE;
     m_dirty.set(D3D9DeviceDirtyFlag::Fog);
 
@@ -8710,13 +8712,13 @@ namespace dxvk {
 
     rs[D3DRS_POINTSPRITEENABLE]          = FALSE;
     rs[D3DRS_POINTSCALEENABLE]           = FALSE;
-    rs[D3DRS_POINTSCALE_A]               = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_POINTSCALE_B]               = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_POINTSCALE_C]               = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_POINTSIZE]                  = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_POINTSIZE_MIN]              = m_d3dCompatibility.test(D3DCompatibility::D3D8) ? bit::cast<DWORD>(0.0f)
-                                                                                           : bit::cast<DWORD>(1.0f);
-    rs[D3DRS_POINTSIZE_MAX]              = bit::cast<DWORD>(limits.pointSizeRange[1]);
+    rs[D3DRS_POINTSCALE_A]               = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_POINTSCALE_B]               = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_POINTSCALE_C]               = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_POINTSIZE]                  = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_POINTSIZE_MIN]              = m_d3dCompatibility.test(D3DCompatibility::D3D8) ? std::bit_cast<DWORD>(0.0f)
+                                                                                           : std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_POINTSIZE_MAX]              = std::bit_cast<DWORD>(limits.pointSizeRange[1]);
     m_pushData.vs.pointSize = EncodePointSize(rs[D3DRS_POINTSIZE]);
     m_pushData.vs.pointSizeMin = EncodePointSize(rs[D3DRS_POINTSIZE_MIN]);
     m_pushData.vs.pointSizeMax = EncodePointSize(rs[D3DRS_POINTSIZE_MAX]);
@@ -8729,7 +8731,7 @@ namespace dxvk {
 
     rs[D3DRS_VERTEXBLEND]                = D3DVBF_DISABLE;
     rs[D3DRS_INDEXEDVERTEXBLENDENABLE]   = FALSE;
-    rs[D3DRS_TWEENFACTOR]                = bit::cast<DWORD>(0.0f);
+    rs[D3DRS_TWEENFACTOR]                = std::bit_cast<DWORD>(0.0f);
     m_dirty.set(D3D9DeviceDirtyFlag::FFVertexBlend);
 
     // Render States not implemented beyond this point.
@@ -8749,12 +8751,12 @@ namespace dxvk {
     rs[D3DRS_POSITIONDEGREE]             = D3DDEGREE_CUBIC;
     rs[D3DRS_NORMALDEGREE]               = D3DDEGREE_LINEAR;
     rs[D3DRS_ANTIALIASEDLINEENABLE]      = FALSE;
-    rs[D3DRS_MINTESSELLATIONLEVEL]       = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_MAXTESSELLATIONLEVEL]       = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_ADAPTIVETESS_X]             = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_ADAPTIVETESS_Y]             = bit::cast<DWORD>(0.0f);
-    rs[D3DRS_ADAPTIVETESS_Z]             = bit::cast<DWORD>(1.0f);
-    rs[D3DRS_ADAPTIVETESS_W]             = bit::cast<DWORD>(0.0f);
+    rs[D3DRS_MINTESSELLATIONLEVEL]       = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_MAXTESSELLATIONLEVEL]       = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_ADAPTIVETESS_X]             = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_ADAPTIVETESS_Y]             = std::bit_cast<DWORD>(0.0f);
+    rs[D3DRS_ADAPTIVETESS_Z]             = std::bit_cast<DWORD>(1.0f);
+    rs[D3DRS_ADAPTIVETESS_W]             = std::bit_cast<DWORD>(0.0f);
     rs[D3DRS_ENABLEADAPTIVETESSELLATION] = FALSE;
     rs[D3DRS_WRAP8]                      = 0;
     rs[D3DRS_WRAP9]                      = 0;
@@ -8775,13 +8777,13 @@ namespace dxvk {
       stage[DXVK_TSS_ALPHAOP]               = i == 0 ? D3DTOP_SELECTARG1 : D3DTOP_DISABLE;
       stage[DXVK_TSS_ALPHAARG1]             = D3DTA_TEXTURE;
       stage[DXVK_TSS_ALPHAARG2]             = D3DTA_CURRENT;
-      stage[DXVK_TSS_BUMPENVMAT00]          = bit::cast<DWORD>(0.0f);
-      stage[DXVK_TSS_BUMPENVMAT01]          = bit::cast<DWORD>(0.0f);
-      stage[DXVK_TSS_BUMPENVMAT10]          = bit::cast<DWORD>(0.0f);
-      stage[DXVK_TSS_BUMPENVMAT11]          = bit::cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVMAT00]          = std::bit_cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVMAT01]          = std::bit_cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVMAT10]          = std::bit_cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVMAT11]          = std::bit_cast<DWORD>(0.0f);
       stage[DXVK_TSS_TEXCOORDINDEX]         = i;
-      stage[DXVK_TSS_BUMPENVLSCALE]         = bit::cast<DWORD>(0.0f);
-      stage[DXVK_TSS_BUMPENVLOFFSET]        = bit::cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVLSCALE]         = std::bit_cast<DWORD>(0.0f);
+      stage[DXVK_TSS_BUMPENVLOFFSET]        = std::bit_cast<DWORD>(0.0f);
       stage[DXVK_TSS_TEXTURETRANSFORMFLAGS] = D3DTTFF_DISABLE;
       stage[DXVK_TSS_COLORARG0]             = D3DTA_CURRENT;
       stage[DXVK_TSS_ALPHAARG0]             = D3DTA_CURRENT;
@@ -8824,7 +8826,7 @@ namespace dxvk {
       state[D3DSAMP_MAGFILTER]     = D3DTEXF_POINT;
       state[D3DSAMP_MINFILTER]     = D3DTEXF_POINT;
       state[D3DSAMP_MIPFILTER]     = D3DTEXF_NONE;
-      state[D3DSAMP_MIPMAPLODBIAS] = bit::cast<DWORD>(0.0f);
+      state[D3DSAMP_MIPMAPLODBIAS] = std::bit_cast<DWORD>(0.0f);
       state[D3DSAMP_MAXMIPLEVEL]   = 0;
       state[D3DSAMP_MAXANISOTROPY] = 1;
       state[D3DSAMP_SRGBTEXTURE]   = 0;

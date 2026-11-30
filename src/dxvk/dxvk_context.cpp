@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -2539,8 +2541,8 @@ namespace dxvk {
       auto dstSubresource = resolve.imageView->imageSubresources();
 
       while (resolve.layerMask) {
-        uint32_t layerIndex = bit::tzcnt(resolve.layerMask);
-        uint32_t layerCount = bit::tzcnt(~(resolve.layerMask >> layerIndex));
+        uint32_t layerIndex = std::countr_zero(resolve.layerMask);
+        uint32_t layerCount = std::countr_zero(~(resolve.layerMask >> layerIndex));
 
         VkImageResolve region = { };
         region.dstSubresource.aspectMask = dstSubresource.aspectMask;
@@ -7250,12 +7252,12 @@ namespace dxvk {
 
       do {
         // Similarly, bind consecutive descriptor set ranges at once.
-        uint32_t first = bit::bsf(dirtySetMask);
+        uint32_t first = std::countr_zero(dirtySetMask);
 
         // Add the lowest set bit to the mask and count the number of
         // additional zeroes we created to get the final set count
         uint32_t countMask = dirtySetMask + (dirtySetMask & -dirtySetMask);
-        uint32_t count = bit::bsf(countMask) - first;
+        uint32_t count = std::countr_zero(countMask) - first;
 
         // Global sampler set will always be bound to index 0
         VkBindDescriptorSetsInfo bindInfo = { VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO };
@@ -7478,12 +7480,12 @@ namespace dxvk {
 
     do {
       // Bind consecutive descriptor ranges at once
-      uint32_t first = bit::bsf(dirtySetMask);
+      uint32_t first = std::countr_zero(dirtySetMask);
 
       // Add the lowest set bit to the mask and count the number of
       // additional zeroes we created to get the final set count
       uint32_t countMask = dirtySetMask + (dirtySetMask & -dirtySetMask);
-      uint32_t count = bit::bsf(countMask) - first;
+      uint32_t count = std::countr_zero(countMask) - first;
 
       if constexpr (Model == DxvkBindingModel::DescriptorHeap) {
         // Descriptor set offsets are stored in-order at offset 0

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "../util/util_math.h"
 
 #include "d3d9_options.h"
@@ -87,7 +89,7 @@ namespace dxvk {
     this->drefScaling = config.getOption<int32_t>("d3d8.scaleDref", 0);
 
     // Clamp the shader model value between 0 and 3
-    this->shaderModel = dxvk::clamp(this->shaderModel, 0u, 3u);
+    this->shaderModel = std::clamp(this->shaderModel, 0u, 3u);
     // Clamp LOD bias so that people don't abuse this in unintended ways
     this->samplerLodBias = dxvk::fclamp(this->samplerLodBias, -2.0f, 1.0f);
 

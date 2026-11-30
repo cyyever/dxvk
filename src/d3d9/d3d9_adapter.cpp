@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "d3d9_adapter.h"
 
 #include "d3d9_interface.h"
@@ -336,7 +338,7 @@ namespace dxvk {
 
     if (pQualityLevels != nullptr) {
       if (MultiSampleType == D3DMULTISAMPLE_NONMASKABLE)
-        *pQualityLevels = 32 - bit::lzcnt(availableFlags);
+        *pQualityLevels = 32 - std::countl_zero(availableFlags);
       else
         *pQualityLevels = 1;
     }
@@ -910,7 +912,7 @@ namespace dxvk {
     auto& vk11 = m_caps.getProperties().vk11;
 
     if (vk11.deviceLUIDValid)
-      *pLUID = bit::cast<LUID>(vk11.deviceLUID);
+      *pLUID = std::bit_cast<LUID>(vk11.deviceLUID);
     else
       *pLUID = dxvk::GetAdapterLUID(m_ordinal);
 
@@ -1084,7 +1086,7 @@ namespace dxvk {
 
     const auto& props = m_caps.getProperties();
 
-    m_deviceGuid   = bit::cast<GUID>(props.vk11.deviceUUID);
+    m_deviceGuid   = std::bit_cast<GUID>(props.vk11.deviceUUID);
     m_vendorId     = props.core.properties.vendorID;
     m_deviceId     = props.core.properties.deviceID;
     m_deviceDesc   = props.core.properties.deviceName;

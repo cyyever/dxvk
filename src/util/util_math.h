@@ -7,15 +7,7 @@
 namespace dxvk {
   
   constexpr size_t CACHE_LINE_SIZE = 64;
-  constexpr double pi = 3.14159265359;
 
-  template<typename T>
-  constexpr T clamp(T n, T lo, T hi) {
-    if (n < lo) return lo;
-    if (n > hi) return hi;
-    return n;
-  }
-  
   template<typename T, typename U = T>
   constexpr T align(T what, U to) {
     // Do the arithmetic in the common type: with a 64-bit `what` and a

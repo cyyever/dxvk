@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "d3d8_device.h"
 #include "d3d8_interface.h"
 #include "d3d8_shader.h"
@@ -1370,7 +1372,7 @@ namespace dxvk {
         if (!std::exchange(s_linePatternErrorShown, true))
           Logger::warn("D3D8Device::SetRenderState: Unimplemented render state D3DRS_LINEPATTERN");
 
-        m_linePattern = bit::cast<D3DLINEPATTERN>(Value);
+        m_linePattern = std::bit_cast<D3DLINEPATTERN>(Value);
         return D3D_OK;
 
       // Not supported by D3D8, but its value is stored.
@@ -1385,7 +1387,7 @@ namespace dxvk {
 
       case D3DRS_ZBIAS:
         State9 = d3d9::D3DRS_DEPTHBIAS;
-        Value  = bit::cast<DWORD>(static_cast<float>(Value) * d8caps::ZBIAS_SCALE);
+        Value  = std::bit_cast<DWORD>(static_cast<float>(Value) * d8caps::ZBIAS_SCALE);
         break;
 
       case D3DRS_SOFTWAREVERTEXPROCESSING:
@@ -1406,7 +1408,7 @@ namespace dxvk {
         if (!std::exchange(s_patchSegmentsErrorShown, true))
           Logger::warn("D3D8Device::SetRenderState: Unimplemented render state D3DRS_PATCHSEGMENTS");
 
-        return GetD3D9()->SetNPatchMode(bit::cast<float>(Value));
+        return GetD3D9()->SetNPatchMode(std::bit_cast<float>(Value));
     }
 
     // Skip GetRenderState() calls for state
@@ -1438,7 +1440,7 @@ namespace dxvk {
         break;
 
       case D3DRS_LINEPATTERN:
-        *pValue = bit::cast<DWORD>(m_linePattern);
+        *pValue = std::bit_cast<DWORD>(m_linePattern);
         return D3D_OK;
 
       // Not supported by D3D8, but its value is stored.
@@ -1453,7 +1455,7 @@ namespace dxvk {
       case D3DRS_ZBIAS: {
         DWORD bias  = 0;
         HRESULT res = GetD3D9()->GetRenderState(d3d9::D3DRS_DEPTHBIAS, &bias);
-        *pValue     = static_cast<DWORD>(bit::cast<float>(bias) * d8caps::ZBIAS_SCALE_INV);
+        *pValue     = static_cast<DWORD>(std::bit_cast<float>(bias) * d8caps::ZBIAS_SCALE_INV);
         return res;
       } break;
 
@@ -1463,7 +1465,7 @@ namespace dxvk {
 
       case D3DRS_PATCHSEGMENTS:
         const float patchSegments = GetD3D9()->GetNPatchMode();
-        *pValue = bit::cast<DWORD>(patchSegments);
+        *pValue = std::bit_cast<DWORD>(patchSegments);
         return D3D_OK;
     }
 

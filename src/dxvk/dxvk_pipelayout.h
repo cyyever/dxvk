@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include <optional>
 #include <unordered_map>
 #include <vector>
@@ -705,7 +707,7 @@ namespace dxvk {
         return 0u;
 
       uint32_t remainder = stageMask & (stageMask - 1u);
-      return remainder ? 0u : (bit::tzcnt(uint32_t(stageMask)) + 1u);
+      return remainder ? 0u : (std::countr_zero(uint32_t(stageMask)) + 1u);
     }
 
     /**
@@ -1990,7 +1992,7 @@ namespace dxvk {
      * \returns List of all read-only resources in the set
      */
     DxvkPipelineBindingRange getReadOnlyResourcesForStage(VkShaderStageFlagBits stage) const {
-      return makeBindingRange(m_readOnlyResources[bit::bsf(uint32_t(stage))]);
+      return makeBindingRange(m_readOnlyResources[std::countr_zero(uint32_t(stage))]);
     }
 
     /**
