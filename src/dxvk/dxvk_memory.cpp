@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <algorithm>
 #include <iomanip>
 #include <optional>
@@ -492,7 +494,7 @@ namespace dxvk {
 
   uint32_t DxvkLocalAllocationCache::computePoolIndex(
           VkDeviceSize                size) {
-    return 64u - bit::lzcnt((std::max(size, MinSize) - 1u) / MinSize);
+    return 64u - std::countl_zero((std::max(size, MinSize) - 1u) / MinSize);
   }
 
 
@@ -875,7 +877,7 @@ namespace dxvk {
     uint32_t memoryTypeMask = requirements.memoryTypeBits & getMemoryTypeMask(allocationInfo.properties);
 
     if (memoryTypeMask && (allocationInfo.properties & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT))
-      memoryTypeMask &= m_memTypes[bit::tzcnt(memoryTypeMask)].heap->memoryTypes;
+      memoryTypeMask &= m_memTypes[std::countr_zero(memoryTypeMask)].heap->memoryTypes;
 
     // Ensure the allocation size is also aligned
     VkDeviceSize size = align(requirements.size, requirements.alignment);
@@ -1963,7 +1965,7 @@ namespace dxvk {
           VkMemoryPropertyFlags       properties) {
     // Ensure that all cached allocations report a power-of-two size.
     // The shared cache implementation currently relies on this.
-    VkDeviceSize allocationSize = (VkDeviceSize(-1) >> bit::lzcnt(requirements.size - 1u)) + 1u;
+    VkDeviceSize allocationSize = (VkDeviceSize(-1) >> std::countl_zero(requirements.size - 1u)) + 1u;
     allocationSize = std::max(allocationSize, DxvkLocalAllocationCache::MinSize);
 
     // Maximum number of allocations when we miss in the shared cache
@@ -2446,7 +2448,7 @@ namespace dxvk {
     uint32_t memTypes = req.memoryTypeBits;
 
     while (memTypes) {
-      uint32_t index = bit::tzcnt(memTypes);
+      uint32_t index = std::countr_zero(memTypes);
       sstr << index;
 
       if ((memTypes &= memTypes - 1))

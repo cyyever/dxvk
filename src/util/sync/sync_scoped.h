@@ -30,9 +30,12 @@ namespace dxvk::sync {
 
 
     ScopedDeviceGuard& operator = (ScopedDeviceGuard&& other) {
-      unlock();
+      if (this != &other) {
+        unlock();
 
-      m_lock = std::exchange(other.m_lock, nullptr);
+        m_lock = std::exchange(other.m_lock, nullptr);
+      }
+
       return *this;
     }
 

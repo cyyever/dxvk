@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include <SDL3/SDL.h>
 
 #include "../wsi_platform.h"
@@ -33,7 +35,7 @@ namespace dxvk::wsi {
       }
       // BPP should always be a power of two
       // to match Windows behaviour of including padding.
-      pMode->bitsPerPixel   = (uint32_t(-1) >> bit::lzcnt(uint32_t(SDL_BITSPERPIXEL(mode.format) - 1u))) + 1u;
+      pMode->bitsPerPixel   = (uint32_t(-1) >> std::countl_zero(uint32_t(SDL_BITSPERPIXEL(mode.format) - 1u))) + 1u;
       pMode->interlaced     = false;
     }
   public:

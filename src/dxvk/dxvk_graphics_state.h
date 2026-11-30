@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "dxvk_format.h"
 #include "dxvk_limits.h"
 
@@ -800,7 +802,7 @@ namespace dxvk {
       bool useSimple = !(mask & (mask - 1u));
 
       if (!useSimple)
-        useSimple = bit::popcnt(mask) < HashThreshold;
+        useSimple = std::popcount(mask) < HashThreshold;
 
       if (likely(useSimple)) {
         for (auto index : bit::BitMask(mask)) {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "d3d9_caps.h"
 #include "d3d9_constant_set.h"
 #include "d3d9_surface.h"
@@ -529,7 +531,7 @@ namespace dxvk {
     , magFilter(D3DTEXTUREFILTERTYPE(state[D3DSAMP_MAGFILTER]))
     , minFilter(D3DTEXTUREFILTERTYPE(state[D3DSAMP_MINFILTER]))
     , mipFilter(D3DTEXTUREFILTERTYPE(state[D3DSAMP_MIPFILTER]))
-    , mipLodBias(bit::cast<float>(state[D3DSAMP_MIPMAPLODBIAS]))
+    , mipLodBias(std::bit_cast<float>(state[D3DSAMP_MIPMAPLODBIAS]))
     , maxMipLevel(state[D3DSAMP_MAXMIPLEVEL])
     , maxAnisotropy(state[D3DSAMP_MAXANISOTROPY]) { }
 

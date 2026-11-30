@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 #include "d3d9_constant_copy.h"
 
 #include "../util/util_vector.h"
@@ -148,7 +150,7 @@ public:
     uint32_t bits0 = _mm_movemask_epi8(eq0);
     uint32_t bits1 = _mm_movemask_epi8(eq1);
 
-    return bit::tzcnt(bits0 | (bits1 << 16u));
+    return std::countr_zero(bits0 | (bits1 << 16u));
     #else
     for (uint32_t i = 0u; i < SizeIndex; i++) {
       if (m_entries[i] == packed)

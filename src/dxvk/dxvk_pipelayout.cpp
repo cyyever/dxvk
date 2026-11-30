@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <cstring>
 #include <vector>
 
@@ -182,7 +184,7 @@ namespace dxvk {
     uint32_t offset = 0u;
 
     while (typeAlignmentMask) {
-      uint32_t msb = (0x80000000u >> bit::lzcnt(typeAlignmentMask));
+      uint32_t msb = (0x80000000u >> std::countl_zero(typeAlignmentMask));
 
       for (uint32_t i = 0u; i < key.getBindingCount(); i++) {
         const auto& binding = key.getBinding(i);
@@ -361,7 +363,7 @@ namespace dxvk {
     // If we can use heaps, and if we're not on AMD or similarly working hardware,
     // scale heap offsets by the minimum set alignment to make the driver aware.
     if (m_device->canUseDescriptorHeap() && !m_device->perfHints().preferDescriptorByteOffsets)
-      m_heap.offsetShift = bit::tzcnt(m_device->getDescriptorProperties().getDescriptorSetAlignment());
+      m_heap.offsetShift = std::countr_zero(m_device->getDescriptorProperties().getDescriptorSetAlignment());
   }
 
 

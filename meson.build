@@ -1,4 +1,4 @@
-project('dxvk', ['c', 'cpp'], version : '3.2.1', meson_version : '>= 0.58', default_options : [ 'cpp_std=c++17', 'b_vscrt=static_from_buildtype', 'warning_level=2' ])
+project('dxvk', ['c', 'cpp'], version : '3.2.1', meson_version : '>= 0.58', default_options : [ 'cpp_std=c++26', 'b_vscrt=static_from_buildtype', 'warning_level=2' ])
 
 pkg = import('pkgconfig')
 cpu_family = target_machine.cpu_family()
@@ -7,6 +7,10 @@ fs = import('fs')
 
 cpp = meson.get_compiler('cpp')
 cc = meson.get_compiler('c')
+
+if not cpp.compiles('static_assert(__cplusplus > 202302L); int main() {}', name: 'C++26 language mode')
+  error('This DXVK fork requires C++26; configure with -Dcpp_std=c++26 and a compatible compiler.')
+endif
 dxvk_is_msvc = cpp.get_argument_syntax() == 'msvc'
 
 compiler_args = [

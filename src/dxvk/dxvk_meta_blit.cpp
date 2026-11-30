@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "dxvk_shader_builtin.h"
 #include "dxvk_device.h"
 #include "dxvk_meta_blit.h"
@@ -365,7 +367,7 @@ namespace dxvk {
 
     // Compute pixel coordinate from the higher bits of the integer coordinate
     ir::SsaDef pixelCoord = builder.add(ir::Op::SShr(coordTypeI, coordI,
-      builder.makeConstant(bit::tzcnt(config->scaleX), bit::tzcnt(config->scaleY))));
+      builder.makeConstant(uint32_t(std::countr_zero(config->scaleX)), uint32_t(std::countr_zero(config->scaleY)))));
 
     // Read sample from the given pixel coordinate
     ir::SsaDef sampleValue = builder.add(ir::Op::ImageLoad(pixelType,

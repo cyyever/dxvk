@@ -1,3 +1,5 @@
+#include <bit>
+
 #include <iomanip>
 #include <version.h>
 
@@ -380,7 +382,7 @@ namespace dxvk {
     if (!read(stream, offset, pushDataMask))
       return false;
 
-    for (uint32_t i = 0u; i < bit::popcnt(pushDataMask); i++) {
+    for (uint32_t i = 0u; i < std::popcount(pushDataMask); i++) {
       DxvkPushDataBlock block = { };
 
       if (!read(stream, offset, block))
