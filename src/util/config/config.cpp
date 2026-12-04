@@ -1404,6 +1404,22 @@ namespace dxvk {
     { R"(\\manhunt\.exe$)", {{
       { "d3d9.maxFrameRate",                 "-60" },
     }} },
+    /* Flagon: 60Hz-locked D3D9 classics on 120Hz ProMotion / high-refresh displays */
+    { R"(\\SSFIV\.exe$)", {{
+      { "d3d9.maxFrameRate",                  "60" },
+    }} },
+    { R"(\\DARKSOULS\.exe$)", {{
+      { "d3d9.maxFrameRate",                  "60" },
+    }} },
+    { R"(\\DarkSoulsII\.exe$)", {{
+      { "d3d9.maxFrameRate",                  "60" },
+    }} },
+    { R"(\\Bayonetta\.exe$)", {{
+      { "d3d9.maxFrameRate",                  "60" },
+    }} },
+    { R"(\\METAL GEAR RISING REVENGEANCE\.exe$)", {{
+      { "d3d9.maxFrameRate",                  "60" },
+    }} },
 
   };
 
